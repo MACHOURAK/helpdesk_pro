@@ -41,6 +41,9 @@ if ($action === 'logout') {
     redirect('?action=login');
 }
 if (!$user) {
+    if ($action === 'download') {
+        redirect('?action=login');
+    }
     $action = 'login';
 }
 if ($action === 'create-ticket' && $_SERVER['REQUEST_METHOD'] === 'POST') {
