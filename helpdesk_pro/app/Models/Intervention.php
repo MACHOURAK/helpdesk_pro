@@ -59,6 +59,55 @@ final class Intervention
         }
     }
 
+    public static function updateOwn(
+        int $interventionId,
+        int $ticketId,
+        int $technicianId,
+        string $occurredAt,
+        string $description,
+        string $diagnosis,
+        string $solution,
+        string $result
+    ): bool {
+        $pdo = Database::connection();
+        $savepoint = self::begin($pdo);
+        try {
+            $actor = $pdo->prepare("SELECT 1 FROM users WHERE id=? AND role='technician' AND is_active=1 FOR UPDATE");
+            $actor->execute([$technicianId]);
+            $report = $pdo->prepare(
+                'SELECT i.id
+                 FROM ticket_interventions i
+                 JOIN tickets t ON t.id=i.ticket_id
+                 WHERE i.id=? AND i.ticket_id=? AND i.technician_id=? AND t.deleted_at IS NULL
+                 FOR UPDATE'
+            );
+            $report->execute([$interventionId, $ticketId, $technicianId]);
+            if (!$actor->fetchColumn() || !$report->fetchColumn()) {
+                self::rollback($pdo, $savepoint);
+                return false;
+            }
+            $update = $pdo->prepare(
+                'UPDATE ticket_interventions
+                 SET occurred_at=?,description=?,diagnosis=?,solution=?,result=?
+                 WHERE id=? AND technician_id=?'
+            );
+            $update->execute([
+                $occurredAt,
+                $description,
+                $diagnosis,
+                $solution,
+                $result,
+                $interventionId,
+                $technicianId,
+            ]);
+            self::commit($pdo, $savepoint);
+            return true;
+        } catch (\Throwable $exception) {
+            self::rollback($pdo, $savepoint);
+            throw $exception;
+        }
+    }
+
     public static function forTicket(int $ticketId, array $user): array
     {
         [$scope, $parameters] = self::scope($user);
@@ -81,8 +130,7 @@ final class Intervention
         $scope = '';
         $parameters = [];
         if ($user['role'] === 'technician') {
-            $scope = ' AND i.technician_id=:technician_id AND t.deleted_at IS NULL';
-            $parameters['technician_id'] = (int) $user['id'];
+            $scope = ' AND t.deleted_at IS NULL';
         } elseif ($user['role'] !== 'admin') {
             $scope = ' AND 1=0';
         }
@@ -154,9 +202,8 @@ final class Intervention
             return [' AND 1=0', []];
         }
         return [
-            ' AND t.deleted_at IS NULL
-              AND t.technician_id=:ticket_technician_id',
-            ['ticket_technician_id' => (int) $user['id']],
+            ' AND t.deleted_at IS NULL',
+            [],
         ];
     }
 

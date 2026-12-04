@@ -32,4 +32,19 @@ final class Rating
         $statement->execute([$technicianId]);
         return $statement->fetch();
     }
+
+    public static function forTechnician(int $technicianId): array
+    {
+        $statement = Database::connection()->prepare(
+            'SELECT r.rating,r.comment,r.created_at,r.ticket_id,
+                    t.title ticket_title,e.name employee_name
+             FROM ticket_ratings r
+             JOIN tickets t ON t.id=r.ticket_id
+             JOIN users e ON e.id=r.employee_id
+             WHERE r.technician_id=?
+             ORDER BY r.created_at DESC,r.id DESC'
+        );
+        $statement->execute([$technicianId]);
+        return $statement->fetchAll();
+    }
 }

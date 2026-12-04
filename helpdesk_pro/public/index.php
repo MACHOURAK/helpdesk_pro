@@ -109,68 +109,70 @@ if (!$user) {
     }
     $action = 'login';
 }
-$adminOnlyActions = [
-    'trash', 'users', 'categories', 'sla', 'activity', 'performance', 'settings', 'export',
-    'team', 'reports',
-    'assets', 'asset', 'asset-create', 'asset-update', 'asset-archive', 'asset-ticket-link',
-    'assign', 'create-user', 'update-user', 'toggle-user', 'create-category', 'edit-category',
-    'delete-category', 'admin-edit-ticket', 'delete-ticket', 'restore-ticket',
-    'knowledge-save', 'knowledge-toggle', 'sla-save',
-    'approval-requests', 'approval-approve', 'approval-reject', 'approval-create-ticket', 'security',
-];
-if (in_array($action, $adminOnlyActions, true) && $user['role'] !== 'admin') {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if (in_array($action, [
-    'intervention-save', 'take-ticket', 'release-ticket', 'transfer-ticket',
-    'technician-stats', 'technician-assets', 'technician-asset',
-    'asset-report', 'messaging', 'message-send',
-], true) && $user['role'] !== 'technician') {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'my-tickets' && !in_array($user['role'], ['technician', 'admin'], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'interventions' && !in_array($user['role'], ['technician', 'admin'], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if (in_array($action, ['phone-calls', 'phone-call-create'], true) && !in_array($user['role'], ['technician', 'admin'], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($user['role'] === 'employe' && in_array($action, [
-    'knowledge', 'employee-search', 'edit-ticket', 'employee-status', 'upload', 'approval-cancel',
-], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'my-assets' && $user['role'] !== 'employe') {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'profile-password' && !in_array($user['role'], ['employe', 'technician'], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'employee-search' && $user['role'] !== 'employe') {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'approvals' && $user['role'] !== 'employe') {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if ($action === 'approval-request' && !in_array($user['role'], ['employe', 'admin'], true)) {
-    http_response_code(403);
-    exit('Accès refusé.');
-}
-if (in_array($action, ['approval-create', 'approval-cancel'], true) && $user['role'] !== 'employe') {
-    http_response_code(403);
-    exit('Accès refusé.');
+if ($user) {
+    $adminOnlyActions = [
+        'trash', 'users', 'categories', 'sla', 'activity', 'performance', 'settings', 'export',
+        'team', 'reports',
+        'assets', 'asset', 'asset-create', 'asset-update', 'asset-archive', 'asset-ticket-link',
+        'assign', 'create-user', 'update-user', 'toggle-user', 'create-category', 'edit-category',
+        'delete-category', 'admin-edit-ticket', 'delete-ticket', 'restore-ticket',
+        'knowledge-save', 'knowledge-toggle', 'sla-save',
+        'approval-requests', 'approval-approve', 'approval-reject', 'approval-create-ticket', 'security',
+    ];
+    if (in_array($action, $adminOnlyActions, true) && $user['role'] !== 'admin') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if (in_array($action, [
+        'intervention-save', 'intervention-update', 'take-ticket', 'release-ticket', 'transfer-ticket',
+        'technician-stats', 'technician-ratings', 'technician-assets', 'technician-asset',
+        'asset-report', 'messaging', 'message-send',
+    ], true) && $user['role'] !== 'technician') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'my-tickets' && !in_array($user['role'], ['technician', 'admin'], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'interventions' && !in_array($user['role'], ['technician', 'admin'], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if (in_array($action, ['phone-calls', 'phone-call-create'], true) && !in_array($user['role'], ['technician', 'admin'], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($user['role'] === 'employe' && in_array($action, [
+        'knowledge', 'employee-search', 'edit-ticket', 'employee-status', 'upload',
+    ], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'my-assets' && $user['role'] !== 'employe') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'profile-password' && !in_array($user['role'], ['employe', 'technician'], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'employee-search' && $user['role'] !== 'employe') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'approvals' && $user['role'] !== 'employe') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if ($action === 'approval-request' && !in_array($user['role'], ['employe', 'admin'], true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    if (in_array($action, ['approval-create', 'approval-cancel'], true) && $user['role'] !== 'employe') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
 }
 if ($action === 'approval-create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -290,10 +292,20 @@ if ($action === 'status' && $_SERVER['REQUEST_METHOD'] === 'POST' && in_array($u
         }
     } else {
         Ticket::updateStatus($ticketId, $status, (int) $user['id']);
-        if ($status === 'resolu' && $ticket['status'] !== 'resolu' && $ticket['user_id']) {
-            Notification::add((int) $ticket['user_id'], $ticketId, 'ticket_resolved', 'Votre ticket #' . $ticketId . ' a été résolu.');
-        } elseif ($status !== $ticket['status'] && $ticket['user_id']) {
-            Notification::add((int) $ticket['user_id'], $ticketId, 'ticket_status', 'Le statut de votre ticket #' . $ticketId . ' a changé.');
+        if ($status !== $ticket['status']) {
+            $notificationType = $status === 'resolu'
+                ? 'ticket_resolved'
+                : ($ticket['status'] === 'resolu' && $status === 'ouvert'
+                    ? 'ticket_reopened'
+                    : 'ticket_status');
+            Notification::notifyTicketChange(
+                $ticketId,
+                $notificationType,
+                'Le statut du ticket #' . $ticketId . ' est passé de '
+                    . str_replace('_', ' ', $ticket['status']) . ' à '
+                    . str_replace('_', ' ', $status) . '.',
+                (int) $user['id']
+            );
         }
     }
     Activity::add((int) $user['id'], 'Modification du statut', 'Ticket #' . $ticketId . ' : ' . $status);
@@ -357,6 +369,57 @@ if ($action === 'intervention-save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     Activity::add((int) $user['id'], 'Intervention enregistrée', 'Ticket #' . $ticketId);
     flash('success', 'Compte rendu d’intervention enregistré.');
+    redirect('?action=ticket&id=' . $ticketId);
+}
+if ($action === 'intervention-update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+    $interventionId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+    $ticketId = filter_var($_POST['ticket_id'] ?? null, FILTER_VALIDATE_INT);
+    if ($interventionId === false || $interventionId < 1 || $ticketId === false || $ticketId < 1) {
+        http_response_code(400);
+        exit('Compte rendu invalide.');
+    }
+    $ticket = Ticket::find($ticketId, $user);
+    if (!$ticket) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+    $occurredAtInput = trim($_POST['occurred_at'] ?? '');
+    $occurredAt = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $occurredAtInput);
+    $dateErrors = \DateTimeImmutable::getLastErrors();
+    $description = trim($_POST['description'] ?? '');
+    $diagnosis = trim($_POST['diagnosis'] ?? '');
+    $solution = trim($_POST['solution'] ?? '');
+    $result = trim($_POST['result'] ?? '');
+    if (
+        !$occurredAt
+        || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+        || $occurredAt->format('Y-m-d\TH:i') !== $occurredAtInput
+        || $description === ''
+        || $diagnosis === ''
+        || $solution === ''
+        || $result === ''
+        || max(strlen($description), strlen($diagnosis), strlen($solution), strlen($result)) > 10000
+    ) {
+        flash('danger', 'Le compte rendu d’intervention est invalide.');
+        redirect('?action=ticket&id=' . $ticketId);
+    }
+    $updated = Intervention::updateOwn(
+        (int) $interventionId,
+        (int) $ticketId,
+        (int) $user['id'],
+        $occurredAt->format('Y-m-d H:i:s'),
+        $description,
+        $diagnosis,
+        $solution,
+        $result
+    );
+    if (!$updated) {
+        http_response_code(403);
+        exit('Vous ne pouvez modifier que vos propres comptes rendus.');
+    }
+    Activity::add((int) $user['id'], 'Intervention modifiée', 'Ticket #' . $ticketId);
+    flash('success', 'Compte rendu d’intervention modifié.');
     redirect('?action=ticket&id=' . $ticketId);
 }
 if ($action === 'phone-call-create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -504,9 +567,19 @@ if ($action === 'employee-status' && $_SERVER['REQUEST_METHOD'] === 'POST' && $u
     verify_csrf();
     $id = (int) ($_POST['id'] ?? 0);
     $status = $_POST['status'] ?? '';
+    $ticketBeforeChange = Ticket::find($id, $user);
     if (!Ticket::setStatusByUser($id, (int) $user['id'], $status)) {
         flash('danger', 'Cette opération n’est pas autorisée.');
     } else {
+        if ($ticketBeforeChange && $status !== $ticketBeforeChange['status']) {
+            Notification::notifyTicketChange(
+                $id,
+                $status === 'ouvert' ? 'ticket_reopened' : 'ticket_status',
+                'Le demandeur a ' . ($status === 'ouvert' ? 'rouvert' : 'annulé')
+                    . ' le ticket #' . $id . '.',
+                (int) $user['id']
+            );
+        }
         Activity::add((int) $user['id'], 'Action employé', 'Ticket #' . $id . ' : ' . $status);
         flash('success', $status === 'annule' ? 'Ticket annulé.' : 'Réouverture demandée.');
     }
@@ -572,12 +645,22 @@ if ($action === 'priority' && $_SERVER['REQUEST_METHOD'] === 'POST' && in_array(
         http_response_code(403);
         exit('Accès refusé.');
     }
+    $previousPriority = $ticket['priority'];
     if ($user['role'] === 'technician' && !Ticket::updatePriorityByTechnician($id, (int) $user['id'], $priority)) {
         http_response_code(403);
         exit('Accès refusé.');
     }
     if ($user['role'] === 'admin') {
         Ticket::updatePriority($id, $priority);
+    }
+    if ($priority !== $previousPriority) {
+        Notification::notifyTicketChange(
+            $id,
+            'ticket_priority',
+            'La priorité du ticket #' . $id . ' est passée de '
+                . $previousPriority . ' à ' . $priority . '.',
+            (int) $user['id']
+        );
     }
     Activity::add((int) $user['id'], 'Modification priorité', 'Ticket #' . $id . ' : ' . $priority);
     redirect('?action=ticket&id=' . $id);
@@ -612,7 +695,7 @@ if ($action === 'download') {
 if ($action === 'notification-read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     if ($user['role'] === 'employe') {
-        Notification::markEmployeeResolutionRead((int) ($_POST['id'] ?? 0), (int) $user['id']);
+        Notification::markEmployeeRead((int) ($_POST['id'] ?? 0), (int) $user['id']);
     } else {
         Notification::markRead((int) ($_POST['id'] ?? 0), (int) $user['id']);
     }
@@ -621,7 +704,7 @@ if ($action === 'notification-read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($action === 'notifications-read-all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     if ($user['role'] === 'employe') {
-        Notification::markAllEmployeeResolutionRead((int) $user['id']);
+        Notification::markAllEmployeeRead((int) $user['id']);
     } else {
         Notification::markAllRead((int) $user['id']);
     }
@@ -863,11 +946,27 @@ if ($action === 'admin-edit-ticket' && $_SERVER['REQUEST_METHOD'] === 'POST' && 
     }
     redirect('?action=ticket&id=' . $id);
 }
-if ($action === 'delete-ticket' && $_SERVER['REQUEST_METHOD'] === 'POST' && $user['role'] === 'admin') {
+if ($action === 'delete-ticket') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non autorisée.');
+    }
+    if ($user['role'] !== 'admin') {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
     verify_csrf();
-    Ticket::softDelete((int) $_POST['id']);
-    Activity::add((int) $user['id'], 'Ticket placé en corbeille', 'Ticket #' . (int) $_POST['id']);
-    flash('success', 'Ticket déplacé dans la corbeille.');
+    $ticketId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+    if ($ticketId === false || $ticketId < 1 || $ticketId > 4294967295) {
+        http_response_code(400);
+        exit('Identifiant de ticket invalide.');
+    }
+    if (Ticket::softDelete($ticketId)) {
+        Activity::add((int) $user['id'], 'Ticket placé en corbeille', 'Ticket #' . $ticketId);
+        flash('success', 'Ticket déplacé dans la corbeille.');
+    } else {
+        flash('danger', 'Ticket introuvable ou déjà dans la corbeille.');
+    }
     redirect('?action=tickets');
 }
 if ($action === 'restore-ticket' && $_SERVER['REQUEST_METHOD'] === 'POST' && $user['role'] === 'admin') {
@@ -1424,6 +1523,33 @@ if ($action === 'login') {
       <?php foreach ($dailyActivity as $day => $activity): ?><tr><td><?= e(date('d/m/Y', strtotime($day))) ?></td><td><?= $activity['tickets'] ?></td><td><?= $activity['resolved'] ?></td></tr><?php endforeach; ?>
     </tbody></table></div></div></section>
     <?php $content = ob_get_clean();
+} elseif ($action === 'technician-ratings' && $user['role'] === 'technician') {
+    $title = 'Mes évaluations';
+    $technicianId = (int) $user['id'];
+    $ratings = Rating::forTechnician($technicianId);
+    $ratingSummary = Rating::averageForTechnician($technicianId);
+    ob_start(); ?>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+      <div><p class="technician-eyebrow mb-1">Mon activité</p><h1 class="h2 mb-1">Mes évaluations</h1><p class="text-muted mb-0">Évaluations reçues sur vos tickets résolus.</p></div>
+    </div>
+    <section class="row g-3 mb-4" aria-label="Résumé de mes évaluations">
+      <div class="col-sm-6"><article class="card technician-stat-card h-100"><div class="card-body"><span>Note moyenne</span><strong><?= $ratingSummary['average'] === null ? '—' : e(number_format((float) $ratingSummary['average'], 2, ',', ' ')) ?></strong></div></article></div>
+      <div class="col-sm-6"><article class="card technician-stat-card h-100"><div class="card-body"><span>Évaluations reçues</span><strong><?= (int) $ratingSummary['total'] ?></strong></div></article></div>
+    </section>
+    <section class="card technician-card"><div class="table-responsive"><table class="table technician-table align-middle mb-0">
+      <thead><tr><th>Date</th><th>Note</th><th>Ticket</th><th>Employé</th><th>Commentaire</th></tr></thead>
+      <tbody>
+      <?php if (!$ratings): ?><tr><td colspan="5"><p class="technician-empty-state my-3">Aucune évaluation reçue.</p></td></tr><?php endif; ?>
+      <?php foreach ($ratings as $rating): ?><tr>
+        <td><?= e(date('d/m/Y H:i', strtotime($rating['created_at']))) ?></td>
+        <td><?= (int) $rating['rating'] ?>/5</td>
+        <td><a href="?action=ticket&id=<?= (int) $rating['ticket_id'] ?>">#<?= (int) $rating['ticket_id'] ?> · <?= e($rating['ticket_title']) ?></a></td>
+        <td><?= e($rating['employee_name']) ?></td>
+        <td><?= $rating['comment'] === null || $rating['comment'] === '' ? '—' : nl2br(e($rating['comment'])) ?></td>
+      </tr><?php endforeach; ?>
+      </tbody>
+    </table></div></section>
+    <?php $content = ob_get_clean();
 } elseif (in_array($action, ['tickets', 'my-tickets'], true) && $user['role'] === 'technician') {
     $myTickets = $action === 'my-tickets';
     $listAction = $myTickets ? 'my-tickets' : 'tickets';
@@ -1444,7 +1570,7 @@ if ($action === 'login') {
     ob_start(); ?>
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
       <div><p class="technician-eyebrow mb-1">File d’intervention</p><h1 class="h2 mb-1"><?= $myTickets ? 'Mes tickets' : 'Tous les tickets' ?></h1><p class="text-muted mb-0"><?= (int) $result['total'] ?> ticket(s) <?= $myTickets ? 'pris en charge par vous' : 'dans l’application' ?>.</p></div>
-      <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="?action=technician-stats">Mes statistiques</a><a class="btn btn-primary" href="?action=interventions">Mes interventions</a></div>
+      <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="?action=technician-stats">Mes statistiques</a><a class="btn btn-primary" href="?action=interventions">Interventions</a></div>
     </div>
     <nav class="nav nav-pills mb-3" aria-label="Listes de tickets"><a class="nav-link <?= !$myTickets ? 'active' : '' ?>" href="?action=tickets">Tous les tickets</a><a class="nav-link <?= $myTickets ? 'active' : '' ?>" href="?action=my-tickets">Mes tickets</a></nav>
     <form method="get" class="card technician-card mb-4"><div class="card-body"><input type="hidden" name="action" value="<?= e($listAction) ?>"><div class="row g-3 align-items-end">
@@ -1593,7 +1719,7 @@ if ($action === 'login') {
         <td><?= e($ticket['category_name']) ?></td><td><?= e($ticket['priority']) ?></td>
         <td><span class="badge text-bg-secondary"><?= e(str_replace('_',' ',$ticket['status'])) ?></span></td>
         <td><?= e($ticket['technician_name'] ?? 'Non attribué') ?></td>
-        <?php if($user['role']==='admin'): ?><td><form method="post" onsubmit="return confirm('Supprimer ce ticket ? Les commentaires et l’historique seront conservés.')">
+        <?php if($user['role']==='admin'): ?><td><form method="post" onsubmit="return confirm('Placer ce ticket dans la corbeille ? Ses données associées seront conservées.')">
           <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete-ticket"><input type="hidden" name="id" value="<?= $ticket['id'] ?>">
           <button class="btn btn-sm btn-danger">Supprimer</button>
         </form></td><?php endif; ?>
@@ -1793,7 +1919,7 @@ if ($action === 'login') {
     <div class="admin-page-heading"><div><p class="admin-eyebrow mb-1">HISTORIQUE SUPPORT</p><h1 class="h2 mb-1"><?= e($title) ?></h1><p class="text-muted mb-0">Les comptes rendus sont classés chronologiquement.</p></div></div>
     <?php if ($user['role'] === 'admin'): ?><form method="get" class="card admin-card mb-4"><div class="card-body"><input type="hidden" name="action" value="interventions"><div class="row g-3 align-items-end"><div class="col-md-5"><label class="form-label" for="interventionSearch">Recherche</label><input class="form-control" id="interventionSearch" name="q" value="<?= e($interventionFilters['q']) ?>" placeholder="Ticket, diagnostic ou résultat"></div><div class="col-sm-6 col-md-3"><label class="form-label" for="interventionTechnician">Technicien</label><select class="form-select" id="interventionTechnician" name="technician_id"><option value="">Tous</option><?php foreach ($interventionTechnicians as $technician): ?><option value="<?= (int) $technician['id'] ?>" <?= $interventionFilters['technician_id'] === (string) $technician['id'] ? 'selected' : '' ?>><?= e($technician['name']) ?></option><?php endforeach; ?></select></div><div class="col-sm-6 col-md-2"><label class="form-label" for="interventionFrom">Du</label><input class="form-control" id="interventionFrom" type="date" name="from" value="<?= e($interventionFilters['from']) ?>"></div><div class="col-sm-6 col-md-2"><label class="form-label" for="interventionTo">Au</label><input class="form-control" id="interventionTo" type="date" name="to" value="<?= e($interventionFilters['to']) ?>"></div><div class="col-12"><button class="btn btn-primary">Filtrer les interventions</button></div></div></div></form><?php endif; ?>
     <div class="table-responsive"><table class="table table-hover align-middle">
-      <thead><tr><th>Date</th><th>Ticket</th><th>Technicien</th><th>Travail effectué</th><th>Diagnostic</th><th>Solution</th><th>Résultat</th></tr></thead>
+      <thead><tr><th>Date de l’intervention</th><th>Ticket</th><th>Auteur / création</th><th>Travail effectué</th><th>Diagnostic</th><th>Solution</th><th>Résultat</th></tr></thead>
       <tbody>
       <?php if (!$interventions): ?><tr><td colspan="7">Aucune intervention enregistrée.</td></tr><?php endif; ?>
       <?php foreach ($interventions as $intervention): ?>
@@ -1806,7 +1932,7 @@ if ($action === 'login') {
               #<?= (int) $intervention['ticket_id'] ?> · <?= e($intervention['ticket_title']) ?> <span class="badge text-bg-secondary">Supprimé</span>
             <?php endif; ?>
           </td>
-          <td><?= e($intervention['technician_name']) ?></td>
+          <td><?= e($intervention['technician_name']) ?><small class="d-block text-muted">Enregistré le <?= e($intervention['created_at']) ?></small></td>
           <td><?= nl2br(e($intervention['description'])) ?></td>
           <td><?= nl2br(e($intervention['diagnosis'])) ?></td>
           <td><?= nl2br(e($intervention['solution'])) ?></td>
@@ -2145,11 +2271,19 @@ if ($action === 'login') {
 } elseif ($action === 'notifications') {
     $title = 'Notifications';
     $isEmployeeNotifications = $user['role'] === 'employe';
+    $perPage = 20;
+    $requestedPage = filter_var($_GET['page'] ?? '1', FILTER_VALIDATE_INT);
+    $notificationPage = $requestedPage !== false && $requestedPage > 0 ? $requestedPage : 1;
+    $notificationTotal = $isEmployeeNotifications
+        ? Notification::employeeCount((int) $user['id'])
+        : Notification::countForUser((int) $user['id']);
+    $notificationPages = max(1, (int) ceil($notificationTotal / $perPage));
+    $notificationPage = min($notificationPage, $notificationPages);
     $notifications = $isEmployeeNotifications
-        ? Notification::employeeResolutionNotifications((int) $user['id'])
-        : Notification::unread((int) $user['id']);
+        ? Notification::forEmployee((int) $user['id'], $notificationPage, $perPage)
+        : Notification::forUser((int) $user['id'], $notificationPage, $perPage);
     $unreadNotificationCount = $isEmployeeNotifications
-        ? Notification::employeeResolutionUnreadCount((int) $user['id'])
+        ? Notification::employeeUnreadCount((int) $user['id'])
         : Notification::unreadCount((int) $user['id']);
     ob_start(); ?>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><p class="employee-eyebrow mb-1">Mon espace</p><h1 class="h2 mb-1">Notifications</h1><p class="text-muted mb-0"><?= $unreadNotificationCount ?> notification(s) non lue(s)</p></div><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="notifications-read-all"><button class="btn btn-outline-primary">Tout marquer comme lu</button></form></div>
@@ -2164,6 +2298,13 @@ if ($action === 'login') {
           </article>
         <?php endforeach; ?>
       </div>
+      <?php if ($notificationPages > 1): ?>
+        <nav class="mt-3" aria-label="Pagination des notifications"><ul class="pagination justify-content-center">
+          <?php for ($pageNumber = 1; $pageNumber <= $notificationPages; $pageNumber++): ?>
+            <li class="page-item <?= $notificationPage === $pageNumber ? 'active' : '' ?>"><a class="page-link" href="?action=notifications&page=<?= $pageNumber ?>"><?= $pageNumber ?></a></li>
+          <?php endfor; ?>
+        </ul></nav>
+      <?php endif; ?>
     <?php endif; ?>
     <?php $content = ob_get_clean();
 } elseif ($action === 'team' && $user['role'] === 'admin') {
@@ -2576,11 +2717,27 @@ if ($action === 'login') {
       <?php if (!$interventions): ?><p class="mb-0">Aucune intervention enregistrée pour ce ticket.</p><?php endif; ?>
       <?php foreach ($interventions as $intervention): ?>
         <article class="border rounded p-3 mb-3">
-          <div class="d-flex flex-wrap justify-content-between gap-2"><strong><?= e($intervention['technician_name']) ?></strong><span><?= e($intervention['occurred_at']) ?></span></div>
+          <div class="d-flex flex-wrap justify-content-between gap-2"><strong><?= e($intervention['technician_name']) ?></strong><span>Intervention : <?= e($intervention['occurred_at']) ?> · Enregistré le <?= e($intervention['created_at']) ?></span></div>
           <p class="mb-1 mt-2"><strong>Travail effectué :</strong><br><?= nl2br(e($intervention['description'])) ?></p>
           <p class="mb-1"><strong>Diagnostic :</strong><br><?= nl2br(e($intervention['diagnosis'])) ?></p>
           <p class="mb-1"><strong>Solution :</strong><br><?= nl2br(e($intervention['solution'])) ?></p>
           <p class="mb-0"><strong>Résultat :</strong><br><?= nl2br(e($intervention['result'])) ?></p>
+          <?php if ($user['role'] === 'technician' && (int) $intervention['technician_id'] === (int) $user['id']): ?>
+          <details class="mt-3"><summary>Modifier mon compte rendu</summary>
+            <form method="post" class="row g-3 mt-1">
+              <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+              <input type="hidden" name="action" value="intervention-update">
+              <input type="hidden" name="id" value="<?= (int) $intervention['id'] ?>">
+              <input type="hidden" name="ticket_id" value="<?= (int) $ticket['id'] ?>">
+              <div class="col-md-6"><label class="form-label">Date et heure</label><input class="form-control" type="datetime-local" name="occurred_at" value="<?= e(date('Y-m-d\TH:i', strtotime($intervention['occurred_at']))) ?>" required></div>
+              <div class="col-md-6"><label class="form-label">Travail effectué</label><textarea class="form-control" name="description" rows="3" maxlength="10000" required><?= e($intervention['description']) ?></textarea></div>
+              <div class="col-md-6"><label class="form-label">Diagnostic</label><textarea class="form-control" name="diagnosis" rows="3" maxlength="10000" required><?= e($intervention['diagnosis']) ?></textarea></div>
+              <div class="col-md-6"><label class="form-label">Solution apportée</label><textarea class="form-control" name="solution" rows="3" maxlength="10000" required><?= e($intervention['solution']) ?></textarea></div>
+              <div class="col-md-6"><label class="form-label">Résultat</label><textarea class="form-control" name="result" rows="3" maxlength="10000" required><?= e($intervention['result']) ?></textarea></div>
+              <div class="col-12"><button class="btn btn-outline-primary">Enregistrer les modifications</button></div>
+            </form>
+          </details>
+          <?php endif; ?>
         </article>
       <?php endforeach; ?>
     </section>
@@ -2590,6 +2747,7 @@ if ($action === 'login') {
       <?php foreach ($phoneCalls as $call): ?>
         <article class="border rounded p-3 mb-3">
           <div class="d-flex flex-wrap justify-content-between gap-2"><strong><?= e($call['direction'] === 'entrant' ? 'Appel entrant' : 'Appel sortant') ?> · <?= e($call['caller_name']) ?></strong><span><?= e($call['called_at']) ?><?php if ($call['duration_minutes'] !== null): ?> · <?= (int) $call['duration_minutes'] ?> min<?php endif; ?></span></div>
+          <p class="small text-muted mb-2">Enregistré par <?= e($call['creator_name'] ?? 'Compte supprimé') ?> le <?= e($call['created_at']) ?></p>
           <?php if ($call['phone_number']): ?><p class="mb-1">Téléphone : <?= e($call['phone_number']) ?></p><?php endif; ?>
           <p class="mb-1 mt-2"><strong>Motif :</strong> <?= e($call['reason']) ?></p>
           <p class="mb-1"><strong>Résumé :</strong><br><?= nl2br(e($call['summary'])) ?></p>
@@ -2612,6 +2770,7 @@ if ($action === 'login') {
     <?php endif; ?>
     <?php if($user['role']==='admin'): ?>
       <form method="post" class="card card-body mb-3"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="admin-edit-ticket"><input type="hidden" name="id" value="<?= $ticket['id'] ?>"><label class="form-label">Titre</label><input class="form-control mb-2" name="title" value="<?= e($ticket['title']) ?>" required><label class="form-label">Description</label><textarea class="form-control mb-2" name="description" required><?= e($ticket['description']) ?></textarea><div class="row g-2"><select class="form-select col" name="priority"><?php foreach(['faible','normale','élevée','urgente'] as $priority): ?><option <?= $ticket['priority']===$priority?'selected':'' ?> value="<?= $priority ?>"><?= $priority ?></option><?php endforeach; ?></select><select class="form-select col" name="category_id"><?php foreach(Category::all() as $category): ?><option <?= (int)$ticket['category_id']===(int)$category['id']?'selected':'' ?> value="<?= $category['id'] ?>"><?= e($category['name']) ?></option><?php endforeach; ?></select><button class="btn btn-primary col">Modifier le ticket</button></div></form>
+      <form method="post" class="mb-3" onsubmit="return confirm('Placer ce ticket dans la corbeille ? Ses données associées seront conservées.')"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete-ticket"><input type="hidden" name="id" value="<?= (int) $ticket['id'] ?>"><button class="btn btn-danger">Supprimer le ticket</button></form>
       <form method="post" class="row g-2 mb-3"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="assign"><input type="hidden" name="id" value="<?= $ticket['id'] ?>"><div class="col-md-4"><label class="form-label" for="assignTechnician">Affecter à</label><select class="form-select" id="assignTechnician" name="technician_id"><option value="0">Non attribué</option><?php foreach($technicians as $tech): ?><option <?= (int)$ticket['technician_id']===(int)$tech['id']?'selected':'' ?> value="<?= (int) $tech['id'] ?>"><?= e($tech['name']) ?> · <?= (int) ($technicianWorkload[(int) $tech['id']] ?? 0) ?> ticket(s) actif(s)</option><?php endforeach; ?></select><small class="form-text">Charge calculée sur les tickets ouverts, en cours et en attente.</small></div><button class="btn btn-outline-primary col-md-2 align-self-end">Affecter</button></form>
     <?php endif; ?>
     <h2 class="h4">Commentaires publics</h2><?php foreach($comments as $comment): ?><div class="border rounded p-2 mb-2"><strong><?= e($comment['name']) ?></strong><?php if(!empty($comment['is_internal']) && $user['role'] !== 'employe'): ?><span class="badge text-bg-dark ms-2">Note interne</span><?php endif; ?><small class="text-muted"> · <?= e($comment['created_at']) ?></small><div><?= nl2br(e($comment['content'])) ?></div></div><?php endforeach; ?>
@@ -2637,7 +2796,7 @@ if ($action === 'login') {
       <a class="<?= $action === 'new-ticket' ? 'active' : '' ?>" href="?action=new-ticket"><span aria-hidden="true">＋</span>Créer un ticket</a>
       <a class="<?= in_array($action, ['approvals', 'approval-request'], true) ? 'active' : '' ?>" href="?action=approvals"><span aria-hidden="true">✓</span>Demandes d’approbation</a>
       <a class="<?= $action === 'my-assets' ? 'active' : '' ?>" href="?action=my-assets"><span aria-hidden="true">▣</span>Mon matériel</a>
-      <a class="<?= $action === 'notifications' ? 'active' : '' ?>" href="?action=notifications"><span aria-hidden="true">♧</span>Notifications<?php $employeeNotificationCount = Notification::employeeResolutionUnreadCount((int) $user['id']); if ($employeeNotificationCount): ?><span class="employee-notification-count"><?= $employeeNotificationCount ?></span><?php endif; ?></a>
+      <a class="<?= $action === 'notifications' ? 'active' : '' ?>" href="?action=notifications"><span aria-hidden="true">♧</span>Notifications<?php $employeeNotificationCount = Notification::employeeUnreadCount((int) $user['id']); if ($employeeNotificationCount): ?><span class="employee-notification-count"><?= $employeeNotificationCount ?></span><?php endif; ?></a>
     </nav>
     <div class="employee-sidebar-bottom">
       <a class="<?= $action === 'profile' ? 'active' : '' ?>" href="?action=profile"><span aria-hidden="true">◉</span>Mon profil</a>
@@ -2696,7 +2855,8 @@ if ($action === 'login') {
       <a class="<?= $action === 'dashboard' ? 'active' : '' ?>" href="?action=dashboard"><span aria-hidden="true">⌂</span>Tableau de bord</a>
       <a class="<?= in_array($action, ['tickets', 'ticket'], true) ? 'active' : '' ?>" href="?action=tickets"><span aria-hidden="true">▤</span>Tous les tickets</a>
       <a class="<?= $action === 'my-tickets' ? 'active' : '' ?>" href="?action=my-tickets"><span aria-hidden="true">✓</span>Mes tickets</a>
-      <a class="<?= in_array($action, ['interventions', 'intervention-save', 'phone-calls', 'technician-stats'], true) ? 'active' : '' ?>" href="?action=interventions"><span aria-hidden="true">✓</span>Mes interventions</a>
+      <a class="<?= in_array($action, ['interventions', 'intervention-save', 'phone-calls'], true) ? 'active' : '' ?>" href="?action=interventions"><span aria-hidden="true">✓</span>Interventions</a>
+      <a class="<?= $action === 'technician-ratings' ? 'active' : '' ?>" href="?action=technician-ratings"><span aria-hidden="true">★</span>Mes évaluations</a>
       <a class="<?= in_array($action, ['technician-assets', 'technician-asset'], true) ? 'active' : '' ?>" href="?action=technician-assets"><span aria-hidden="true">▣</span>Matériel</a>
       <a class="<?= $action === 'messaging' ? 'active' : '' ?>" href="?action=messaging"><span aria-hidden="true">✉</span>Messagerie</a>
       <a class="<?= $action === 'notifications' ? 'active' : '' ?>" href="?action=notifications"><span aria-hidden="true">♧</span>Notifications<?php $technicianNotificationCount = Notification::unreadCount((int) $user['id']); if ($technicianNotificationCount): ?><span class="employee-notification-count"><?= $technicianNotificationCount ?></span><?php endif; ?></a>

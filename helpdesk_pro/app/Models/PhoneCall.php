@@ -186,13 +186,9 @@ final class PhoneCall
                     FROM tickets scoped_ticket
                     WHERE scoped_ticket.id=p.ticket_id
                       AND scoped_ticket.deleted_at IS NULL
-                      AND scoped_ticket.technician_id=:ticket_technician_id
                 )
              )',
-            [
-                'creator_id' => (int) $user['id'],
-                'ticket_technician_id' => (int) $user['id'],
-            ],
+            ['creator_id' => (int) $user['id']],
         ];
     }
 

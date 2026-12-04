@@ -93,6 +93,7 @@ function valid_post_payload(string $action): bool
         ],
         'status' => ['id' => 'int', 'status' => 'enum:ouvert,en_cours,en_attente,resolu,annule'],
         'intervention-save' => ['id' => 'int', 'occurred_at' => 'required', 'description' => 'required', 'diagnosis' => 'required', 'solution' => 'required', 'result' => 'required'],
+        'intervention-update' => ['id' => 'int', 'ticket_id' => 'int', 'occurred_at' => 'required', 'description' => 'required', 'diagnosis' => 'required', 'solution' => 'required', 'result' => 'required'],
         'phone-call-create' => ['caller_name' => 'required', 'phone_number' => 'optional', 'direction' => 'enum:entrant,sortant', 'called_at' => 'required', 'duration_minutes' => 'optional_int0', 'reason' => 'required', 'summary' => 'required', 'outcome' => 'required', 'ticket_id' => 'optional_int'],
         'assign' => ['id' => 'int', 'technician_id' => 'int0'],
         'take-ticket' => ['id' => 'int'],

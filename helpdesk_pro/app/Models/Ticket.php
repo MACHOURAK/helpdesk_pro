@@ -412,10 +412,11 @@ final class Ticket
         return $statement->fetch() ?: null;
     }
 
-    public static function softDelete(int $id): void
+    public static function softDelete(int $id): bool
     {
         $statement = Database::connection()->prepare('UPDATE tickets SET deleted_at=NOW(),updated_at=NOW() WHERE id=? AND deleted_at IS NULL');
         $statement->execute([$id]);
+        return $statement->rowCount() > 0;
     }
 
     public static function restore(int $id): void
@@ -491,14 +492,19 @@ final class Ticket
             $history->execute([$id, $technicianId, $ticket['status'], $status, 'Modification du statut']);
             $pdo->commit();
 
-            if ($status === 'resolu') {
-                Notification::add(
-                    (int) $ticket['user_id'],
-                    $id,
-                    'ticket_resolved',
-                    'Votre ticket #' . $id . ' a été résolu.'
-                );
-            }
+            $notificationType = $status === 'resolu'
+                ? 'ticket_resolved'
+                : ($ticket['status'] === 'resolu' && $status === 'ouvert'
+                    ? 'ticket_reopened'
+                    : 'ticket_status');
+            Notification::notifyTicketChange(
+                $id,
+                $notificationType,
+                'Le statut du ticket #' . $id . ' est passé de '
+                    . str_replace('_', ' ', $ticket['status']) . ' à '
+                    . str_replace('_', ' ', $status) . '.',
+                $technicianId
+            );
             return true;
         } catch (\Throwable $exception) {
             if ($pdo->inTransaction()) {
@@ -548,6 +554,7 @@ final class Ticket
             ]);
             $pdo->commit();
             if ($newTechnicianId) {
+                Notification::markTicketAvailableReadForTechnicians($id);
                 Notification::add((int) $ticket['user_id'], $id, 'assignment', 'Votre ticket #' . $id . ' a été affecté.');
                 Notification::add($newTechnicianId, $id, 'ticket_assigned', 'Le ticket #' . $id . ' vous a été attribué.');
             }
@@ -604,7 +611,7 @@ final class Ticket
             $technician->execute([$technicianId]);
             $technicianName = $technician->fetchColumn();
             Notification::add((int) $ticket['user_id'], $id, 'assignment', 'Votre ticket #' . $id . ' est pris en charge par ' . ($technicianName ?: 'un technicien') . '.');
-            Notification::markTicketAvailableRead($id, $technicianId);
+            Notification::markTicketAvailableReadForTechnicians($id);
             Notification::add($technicianId, $id, 'ticket_assigned', 'Le ticket #' . $id . ' vous est attribué.');
             return true;
         } catch (\Throwable $exception) {
@@ -742,6 +749,11 @@ final class Ticket
             $history = $pdo->prepare('INSERT INTO ticket_history (ticket_id,user_id,old_status,new_status,action) VALUES (?,?,?,?,?)');
             $history->execute([$id,$userId,$status,'ouvert','Libération du ticket']);
             $pdo->commit();
+            Notification::notifyAllAvailableTechnicians(
+                $id,
+                'Le ticket #' . $id . ' est de nouveau disponible.',
+                true
+            );
             return true;
         } catch (\Throwable $exception) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -800,11 +812,11 @@ final class Ticket
             $history->execute([$id, $actorId, $ticket['status'], $ticket['status'], $historyAction]);
             $pdo->commit();
             $reasonText = $reason === '' ? '' : ' Motif : ' . substr($reason, 0, 120);
-            Notification::add(
-                $toTechnicianId,
+            Notification::notifyTicketChange(
                 $id,
                 'ticket_transfer',
-                'Le ticket #' . $id . ' vous a été transféré.' . $reasonText
+                'Le ticket #' . $id . ' vous a été transféré.' . $reasonText,
+                $fromTechnicianId
             );
             Notification::add(
                 $fromTechnicianId,
