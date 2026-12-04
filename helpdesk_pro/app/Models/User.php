@@ -28,7 +28,7 @@ final class User
 
     public static function technicians(): array
     {
-        $statement = Database::connection()->prepare("SELECT id,name FROM users WHERE is_active=1 AND role IN ('technician','admin') ORDER BY name");
+        $statement = Database::connection()->prepare("SELECT id,name FROM users WHERE is_active=1 AND role='technician' ORDER BY name");
         $statement->execute();
         return $statement->fetchAll();
     }
@@ -70,6 +70,31 @@ final class User
     {
         $statement = Database::connection()->prepare('UPDATE users SET password=? WHERE id=?');
         $statement->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+    }
+
+    public static function changePassword(int $id, string $currentPassword, string $newPassword): bool
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $statement = $pdo->prepare('SELECT password FROM users WHERE id=? FOR UPDATE');
+            $statement->execute([$id]);
+            $passwordHash = $statement->fetchColumn();
+            if (!is_string($passwordHash) || !password_verify($currentPassword, $passwordHash)) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $update = $pdo->prepare('UPDATE users SET password=? WHERE id=?');
+            $update->execute([password_hash($newPassword, PASSWORD_DEFAULT), $id]);
+            $pdo->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     public static function setActive(int $id, bool $active): bool

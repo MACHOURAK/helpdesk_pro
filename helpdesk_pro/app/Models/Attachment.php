@@ -23,22 +23,49 @@ final class Attachment
 
     public static function add(int $ticketId, int $userId, array $file): ?int
     {
-        $allowed = ['application/pdf','image/jpeg','image/png','image/webp','text/plain'];
+        $allowed = [
+            'pdf' => 'application/pdf',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'txt' => 'text/plain',
+        ];
         $maxSize = 5 * 1024 * 1024;
-        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > $maxSize || !in_array($file['type'], $allowed, true)) {
+        if (
+            ($file['error'] ?? null) !== UPLOAD_ERR_OK
+            || !isset($file['name'], $file['tmp_name'])
+            || !is_string($file['name'])
+            || !is_string($file['tmp_name'])
+            || strlen($file['name']) > 255
+            || !is_uploaded_file($file['tmp_name'])
+        ) {
+            return null;
+        }
+        $fileSize = filesize($file['tmp_name']);
+        if ($fileSize === false || $fileSize > $maxSize) {
             return null;
         }
         $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $allowedExtensions = ['pdf','jpg','jpeg','png','webp','txt'];
-        if (!in_array(strtolower($extension), $allowedExtensions, true)) {
+        $extension = strtolower($extension);
+        if (!isset($allowed[$extension]) || !class_exists(\finfo::class)) {
+            return null;
+        }
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file['tmp_name']);
+        if ($mimeType !== $allowed[$extension]) {
             return null;
         }
         $directory = dirname(__DIR__, 2) . '/private/uploads';
-        if (!is_dir($directory)) mkdir($directory, 0755, true);
-        $storedName = bin2hex(random_bytes(16)) . '.' . strtolower($extension);
-        if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $storedName)) return null;
+        if (!is_dir($directory) && !mkdir($directory, 0755, true)) {
+            return null;
+        }
+        $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
+        if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $storedName)) {
+            return null;
+        }
         $statement = Database::connection()->prepare('INSERT INTO attachments (ticket_id,user_id,original_name,stored_name,mime_type,file_size) VALUES (?,?,?,?,?,?)');
-        $statement->execute([$ticketId,$userId,$file['name'],$storedName,$file['type'],$file['size']]);
+        $statement->execute([$ticketId,$userId,$file['name'],$storedName,$mimeType,$fileSize]);
         return (int) Database::connection()->lastInsertId();
     }
 }

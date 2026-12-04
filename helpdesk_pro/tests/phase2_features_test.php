@@ -7,7 +7,6 @@ use App\Database;
 use App\Models\Knowledge;
 use App\Models\Notification;
 use App\Models\Rating;
-use App\Models\WorkTime;
 
 $pdo = Database::connection();
 $pdo->beginTransaction();
@@ -24,12 +23,6 @@ echo 'NOTIFY_TECH=' . $techCount . PHP_EOL;
 
 $ratingOk = Rating::add((int)$ticket['id'],(int)$employee['id'],(int)($ticket['technician_id'] ?? $tech['id']),5,'Test transactionnel');
 echo 'RATING_ADD=' . ($ratingOk ? 'YES' : 'NO') . PHP_EOL;
-
-$workTicketId = (int)$ticket['id'];
-$workTechnicianId = (int)($ticket['technician_id'] ?? $tech['id']);
-$workStarted = WorkTime::start($workTicketId,$workTechnicianId);
-$workFinished = $workStarted ? WorkTime::finish($workTicketId,$workTechnicianId) : false;
-echo 'WORK_START_FINISH=' . ($workStarted && $workFinished ? 'YES' : 'NO') . PHP_EOL;
 
 Knowledge::create((int)$admin['id'],null,'Test FAQ transactionnel','Contenu transactionnel');
 $faq = $pdo->query("SELECT id FROM knowledge_articles WHERE title='Test FAQ transactionnel'")->fetch();

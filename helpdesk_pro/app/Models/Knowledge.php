@@ -7,13 +7,25 @@ use App\Database;
 
 final class Knowledge
 {
-    public static function search(string $query = ''): array
+    public static function search(string $query = '', ?int $categoryId = null): array
     {
-        $pdo = Database::connection();
-        if ($query === '') return $pdo->query("SELECT k.*,c.name category_name FROM knowledge_articles k LEFT JOIN categories c ON c.id=k.category_id WHERE k.is_active=1 ORDER BY k.created_at DESC")->fetchAll();
-        $statement = $pdo->prepare("SELECT k.*,c.name category_name FROM knowledge_articles k LEFT JOIN categories c ON c.id=k.category_id WHERE k.is_active=1 AND (k.title LIKE ? OR k.content LIKE ?) ORDER BY k.created_at DESC");
-        $like = '%' . $query . '%';
-        $statement->execute([$like,$like]);
+        $sql = 'SELECT k.*,c.name category_name
+                FROM knowledge_articles k
+                LEFT JOIN categories c ON c.id=k.category_id
+                WHERE k.is_active=1';
+        $parameters = [];
+        if ($query !== '') {
+            $sql .= ' AND (k.title LIKE :title_query OR k.content LIKE :content_query)';
+            $like = '%' . $query . '%';
+            $parameters['title_query'] = $like;
+            $parameters['content_query'] = $like;
+        }
+        if ($categoryId !== null) {
+            $sql .= ' AND k.category_id=:category_id';
+            $parameters['category_id'] = $categoryId;
+        }
+        $statement = Database::connection()->prepare($sql . ' ORDER BY k.created_at DESC');
+        $statement->execute($parameters);
         return $statement->fetchAll();
     }
 
