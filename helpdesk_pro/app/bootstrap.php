@@ -102,8 +102,6 @@ function valid_post_payload(string $action): bool
         'employee-status' => ['id' => 'int', 'status' => 'enum:annule,ouvert'],
         'release-ticket' => ['id' => 'int'],
         'transfer-ticket' => ['id' => 'int', 'technician_id' => 'int', 'reason' => 'optional'],
-        'asset-report' => ['id' => 'int', 'description' => 'required'],
-        'message-send' => ['recipient_id' => 'int', 'body' => 'required'],
         'priority' => ['id' => 'int', 'priority' => 'enum:faible,normale,élevée,urgente'],
         'upload' => ['id' => 'int'],
         'notification-read' => ['id' => 'int'],
@@ -121,9 +119,10 @@ function valid_post_payload(string $action): bool
         'delete-category' => ['id' => 'int'],
         'admin-edit-ticket' => ['id' => 'int', 'title' => 'required', 'description' => 'required', 'priority' => 'enum:faible,normale,élevée,urgente', 'category_id' => 'int'],
         'delete-ticket' => ['id' => 'int'],
+        'permanently-delete-ticket' => ['id' => 'int'],
         'restore-ticket' => ['id' => 'int'],
+        'delete-user' => ['id' => 'int'],
         'settings' => ['app_name' => 'string', 'support_email' => 'optional_email', 'ticket_prefix' => 'string'],
-        'sla-save' => ['priority' => 'enum:faible,normale,élevée,urgente', 'first_response_minutes' => 'int', 'resolution_minutes' => 'int'],
         'asset-create' => [
             'name' => 'required',
             'category' => 'enum:ordinateur_fixe,ordinateur_portable,ecran,imprimante,telephone,serveur,equipement_reseau,peripherique,autre',
@@ -223,8 +222,6 @@ function valid_post_payload(string $action): bool
         'create-ticket' => ['title' => 180, 'description' => 8000, 'priority' => 20, 'additional_details' => 5000],
         'approval-create' => ['title' => 180, 'description' => 10000, 'priority' => 20, 'additional_details' => 5000],
         'transfer-ticket' => ['reason' => 500],
-        'asset-report' => ['description' => 4500],
-        'message-send' => ['body' => 5000],
         'profile-password' => ['current_password' => 255, 'new_password' => 255, 'confirm_password' => 255],
     ];
     foreach ($maxLengths[$action] ?? [] as $field => $maxLength) {

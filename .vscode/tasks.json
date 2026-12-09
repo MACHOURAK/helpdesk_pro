@@ -10,14 +10,6 @@
 			"group": "test"
 		},
 		{
-			"label": "Rerun employee workspace tests",
-			"type": "shell",
-			"command": "set -e; PROJECT=/home/chourak/helpdesk_pro/helpdesk_pro; PHP=/opt/lampp/bin/php; for file in \"$PROJECT/app/Models/Attachment.php\" \"$PROJECT/app/Models/Knowledge.php\" \"$PROJECT/app/Models/Ticket.php\" \"$PROJECT/public/index.php\" \"$PROJECT/tests/support_features_test.php\"; do \"$PHP\" -l \"$file\"; done; \"$PHP\" \"$PROJECT/tests/smoke.php\"; \"$PHP\" \"$PROJECT/tests/post_validation_test.php\"; \"$PHP\" \"$PROJECT/tests/support_features_test.php\"; echo '--- File upload MIME detector ---'; \"$PHP\" -m | grep -i '^fileinfo$';",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
 			"label": "Render employee and staff pages",
 			"type": "shell",
 			"command": "set -e; /opt/lampp/bin/php -r 'require \"/home/chourak/helpdesk_pro/helpdesk_pro/app/bootstrap.php\"; $pdo=App\\Database::connection(); $roles=[\"employe\",\"technician\",\"admin\"]; foreach($roles as $role){$statement=$pdo->prepare(\"SELECT id,name,role FROM users WHERE role=? AND is_active=1 ORDER BY id LIMIT 1\"); $statement->execute([$role]); $account=$statement->fetch(); if(!$account){throw new RuntimeException(\"Missing test account for \".$role);} $_SESSION[\"user\"]=[\"id\"=>(int)$account[\"id\"],\"name\"=>$account[\"name\"],\"role\"=>$account[\"role\"]]; $_SERVER[\"REQUEST_METHOD\"]=\"GET\"; $pages=$role===\"employe\"?[\"dashboard\"=>[\"Bonjour\",\"Mes tickets ouverts\",\"Activité récente\"],\"tickets\"=>[\"Mis à jour\",\"Technicien\",\"Créé le\"],\"new-ticket\"=>[\"Créer une demande de support\",\"ticketAttachment\",\"multipart/form-data\"],\"knowledge\"=>[\"Base de connaissances\",\"knowledgeCategory\"],\"notifications\"=>[\"Notifications\",\"Tout marquer comme lu\"],\"profile\"=>[\"Informations du compte\",\"Compte créé le\"],\"employee-search\"=>[\"Résultats de recherche\",\"Articles d’aide\"]]:[\"dashboard\"=>[\"Tableau de bord\"],\"tickets\"=>[\"Tickets\"]]; foreach($pages as $action=>$markers){$_GET=[\"action\"=>$action,\"q\"=>\"connexion\"]; $_POST=[]; ob_start(); include \"/home/chourak/helpdesk_pro/helpdesk_pro/public/index.php\"; $html=ob_get_clean(); foreach($markers as $marker){if(strpos($html,$marker)===false){throw new RuntimeException($role.\" page \".$action.\" missing \".$marker);}} if($role===\"employe\" && (strpos($html,\"?action=users\")!==false || strpos($html,\"?action=interventions\")!==false)){throw new RuntimeException(\"Employee navigation exposes a restricted destination.\");} echo \"OK - \".$role.\" \".$action.\" rendered\".PHP_EOL; }}'",
@@ -77,46 +69,6 @@
 			"label": "Test employee login flow",
 			"type": "shell",
 			"command": "set -e; /opt/lampp/bin/php -r 'require \"/home/chourak/helpdesk_pro/helpdesk_pro/app/bootstrap.php\"; $pdo=App\\Database::connection(); $query=$pdo->prepare(\"SELECT id,name,email,password FROM users WHERE role=? AND is_active=1 ORDER BY id LIMIT 1\"); $query->execute([\"employe\"]); $account=$query->fetch(); if(!$account||!password_verify(\"password\",$account[\"password\"])){fwrite(STDERR,\"No verified demo credentials for an employee login test.\\n\");exit(1);} $_SESSION[\"csrf\"]=\"employee-login-test-token\"; $_SERVER[\"REQUEST_METHOD\"]=\"POST\"; $_POST=[\"action\"=>\"login\",\"csrf\"=>$_SESSION[\"csrf\"],\"email\"=>$account[\"email\"],\"password\"=>\"password\"]; $_GET=[]; register_shutdown_function(static function()use($account):void{$loggedIn=$_SESSION[\"user\"]??null;if(!$loggedIn||(int)$loggedIn[\"id\"]!==(int)$account[\"id\"]||$loggedIn[\"role\"]!==\"employe\"){fwrite(STDERR,\"Employee login flow did not establish the employee session.\\n\");exit(1);}fwrite(STDOUT,\"OK - valid employee credentials and CSRF token establish an employee session\\n\");}); include \"/home/chourak/helpdesk_pro/helpdesk_pro/public/index.php\";'",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "Recover prior workspace task settings",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const lines=fs.readFileSync(\"/home/chourak/.copilot/session-state/2ab88f2b-9780-480c-9fd9-0e72220c6c75/events.jsonl\",\"utf8\").split(\"\\n\");for(const line of lines){if(!line)continue;const event=JSON.parse(line);if(event.type===\"tool.execution_complete\"&&event.data?.toolCallId===\"call_0b321ab8578d4e43a3d632065f4e15f9\"){process.stdout.write(event.data.result.content);break;}}'",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "Recover remaining prior task config",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");for(const line of fs.readFileSync(\"/home/chourak/.copilot/session-state/2ab88f2b-9780-480c-9fd9-0e72220c6c75/events.jsonl\",\"utf8\").split(\"\\n\")){if(!line)continue;const e=JSON.parse(line);if(e.type===\"tool.execution_complete\"&&e.data?.toolCallId===\"custom_call_8cfc6de943e94396973021a023e6b50a\"){const d=e.data.result.detailedContent.split(\"\\n\");const start=d.findIndex(x=>x.startsWith(\"@@ -1,133\"))+1;const body=d.slice(start).filter(x=>x.startsWith(\"-\")).map(x=>x.slice(1));process.stdout.write(body.slice(0,70).join(\"\\n\")+\"\\n---CHUNK---\\n\"+body.slice(70,140).join(\"\\n\"));break;}}'",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "Inspect recoverable task config log",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");for(const line of fs.readFileSync(\"/home/chourak/.copilot/session-state/2ab88f2b-9780-480c-9fd9-0e72220c6c75/events.jsonl\",\"utf8\").split(\"\\n\")){if(!line)continue;const e=JSON.parse(line);if(e.type===\"tool.execution_complete\"&&e.data?.toolCallId===\"custom_call_8cfc6de943e94396973021a023e6b50a\"){const d=e.data.result.detailedContent;console.log(\"detailedLength=\"+d.length);console.log(d.slice(-700));break;}}'",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "Locate full prior task config capture",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");for(const line of fs.readFileSync(\"/home/chourak/.copilot/session-state/2ab88f2b-9780-480c-9fd9-0e72220c6c75/events.jsonl\",\"utf8\").split(\"\\n\")){if(!line)continue;const e=JSON.parse(line);if(e.type===\"tool.execution_complete\"&&e.data?.toolCallId===\"custom_call_8cfc6de943e94396973021a023e6b50a\"){const r=e.data.result;console.log(\"result keys=\"+Object.keys(r).join(\",\"));for(const k of Object.keys(r)){if(typeof r[k]===\"string\")console.log(k+\" length=\"+r[k].length+\" end=\"+r[k].slice(-120).replace(/\\n/g,\"\\\\n\"));}break;}}'",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "test"
-		},
-		{
-			"label": "Check task config recovery cache",
-			"type": "shell",
-			"command": "test -f /tmp/1795790325677-copilot-tool-output-6e09c93c38b34d7d847afd764fdec9fb.txt && wc -c /tmp/1795790325677-copilot-tool-output-6e09c93c38b34d7d847afd764fdec9fb.txt || echo 'Temporary tool output is unavailable.'",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "test"

@@ -113,4 +113,60 @@ final class User
         $statement->execute([$active ? 1 : 0, $id]);
         return true;
     }
+
+    public static function permanentlyDelete(int $id, int $currentAdminId): array
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $accountStatement = $pdo->prepare('SELECT id,role,is_active FROM users WHERE id=? FOR UPDATE');
+            $accountStatement->execute([$id]);
+            $account = $accountStatement->fetch();
+            if (!$account) {
+                $pdo->rollBack();
+                return ['status' => 'not_found'];
+            }
+            if ($id === $currentAdminId) {
+                $pdo->rollBack();
+                return ['status' => 'current_account'];
+            }
+
+            if ($account['role'] === 'admin' && (bool) $account['is_active']) {
+                $activeAdmins = $pdo->query(
+                    "SELECT id FROM users WHERE role='admin' AND is_active=1 FOR UPDATE"
+                )->fetchAll();
+                if (count($activeAdmins) <= 1) {
+                    $pdo->rollBack();
+                    return ['status' => 'last_active_admin'];
+                }
+            }
+
+            foreach (Database::referencingForeignKeys('users') as $foreignKey) {
+                if ($foreignKey['table_name'] === 'users') {
+                    continue;
+                }
+                $table = Database::quoteIdentifier($foreignKey['table_name']);
+                $column = Database::quoteIdentifier($foreignKey['column_name']);
+                $dependency = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $column=?");
+                $dependency->execute([$id]);
+                if ((int) $dependency->fetchColumn() > 0 && strtoupper($foreignKey['delete_rule']) !== 'SET NULL') {
+                    $pdo->rollBack();
+                    return ['status' => 'has_dependencies'];
+                }
+            }
+
+            $delete = $pdo->prepare('DELETE FROM users WHERE id=?');
+            $delete->execute([$id]);
+            if ($delete->rowCount() !== 1) {
+                throw new \RuntimeException('Le compte utilisateur n’a pas pu être supprimé.');
+            }
+            $pdo->commit();
+            return ['status' => 'deleted'];
+        } catch (\Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
 }

@@ -71,6 +71,36 @@ $cases = [
         'expected' => true,
     ],
     [
+        'name' => 'suppression définitive de ticket avec identifiant valide',
+        'action' => 'permanently-delete-ticket',
+        'post' => ['action' => 'permanently-delete-ticket', 'csrf' => 'token', 'id' => '3'],
+        'expected' => true,
+    ],
+    [
+        'name' => 'suppression définitive de ticket sans jeton CSRF',
+        'action' => 'permanently-delete-ticket',
+        'post' => ['action' => 'permanently-delete-ticket', 'id' => '3'],
+        'expected' => false,
+    ],
+    [
+        'name' => 'suppression définitive de compte avec identifiant valide',
+        'action' => 'delete-user',
+        'post' => ['action' => 'delete-user', 'csrf' => 'token', 'id' => '3'],
+        'expected' => true,
+    ],
+    [
+        'name' => 'suppression définitive de compte sans jeton CSRF',
+        'action' => 'delete-user',
+        'post' => ['action' => 'delete-user', 'id' => '3'],
+        'expected' => false,
+    ],
+    [
+        'name' => 'identifiant invalide pour la suppression définitive du compte',
+        'action' => 'delete-user',
+        'post' => ['action' => 'delete-user', 'csrf' => 'token', 'id' => '3.5'],
+        'expected' => false,
+    ],
+    [
         'name' => 'suppression sans jeton CSRF',
         'action' => 'delete-ticket',
         'post' => ['action' => 'delete-ticket', 'id' => '3'],

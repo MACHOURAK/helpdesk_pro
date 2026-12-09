@@ -29,13 +29,6 @@ final class Knowledge
         return $statement->fetchAll();
     }
 
-    public static function find(int $id): ?array
-    {
-        $statement = Database::connection()->prepare('SELECT k.*,c.name category_name FROM knowledge_articles k LEFT JOIN categories c ON c.id=k.category_id WHERE k.id=? AND k.is_active=1');
-        $statement->execute([$id]);
-        return $statement->fetch() ?: null;
-    }
-
     public static function create(int $authorId, ?int $categoryId, string $title, string $content): void
     {
         $statement = Database::connection()->prepare('INSERT INTO knowledge_articles (category_id,title,content,created_by) VALUES (?,?,?,?)');

@@ -30,11 +30,6 @@ final class Notification
         return $statement->fetchAll();
     }
 
-    public static function unread(int $userId, int $page = 1): array
-    {
-        return self::forUser($userId, $page);
-    }
-
     public static function countForUser(int $userId): int
     {
         $statement = Database::connection()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id=?');
@@ -149,17 +144,6 @@ final class Notification
         $statement->execute([$userId, $userId, $userId]);
     }
 
-    public static function markAllEmployeeResolutionRead(int $userId): void
-    {
-        $statement = Database::connection()->prepare(
-            "UPDATE notifications n
-             JOIN tickets t ON t.id=n.ticket_id
-             SET n.is_read=1
-             WHERE n.user_id=? AND n.type='ticket_resolved' AND t.user_id=?"
-        );
-        $statement->execute([$userId, $userId]);
-    }
-
     public static function markRead(int $id, int $userId): void
     {
         $statement = Database::connection()->prepare('UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?');
@@ -172,15 +156,6 @@ final class Notification
         $statement->execute([$userId]);
     }
 
-    public static function markTicketAvailableRead(int $ticketId, int $userId): void
-    {
-        $statement = Database::connection()->prepare(
-            "UPDATE notifications SET is_read=1
-             WHERE ticket_id=? AND user_id=? AND type='ticket_available'"
-        );
-        $statement->execute([$ticketId, $userId]);
-    }
-
     public static function markTicketAvailableReadForTechnicians(int $ticketId): void
     {
         $statement = Database::connection()->prepare(
@@ -190,15 +165,6 @@ final class Notification
              WHERE n.ticket_id=? AND n.type='ticket_available' AND n.is_read=0"
         );
         $statement->execute([$ticketId]);
-    }
-
-    public static function markPrivateMessagesRead(int $userId): void
-    {
-        $statement = Database::connection()->prepare(
-            "UPDATE notifications SET is_read=1
-             WHERE user_id=? AND type='private_message' AND is_read=0"
-        );
-        $statement->execute([$userId]);
     }
 
     public static function notifyUsers(string $role, int $ticketId, string $type, string $message): int

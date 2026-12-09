@@ -27,4 +27,34 @@ final class Database
         }
         return self::$connection;
     }
+
+    public static function referencingForeignKeys(string $table): array
+    {
+        if (!preg_match('/\A[a-zA-Z0-9_]+\z/', $table)) {
+            throw new \InvalidArgumentException('Nom de table invalide.');
+        }
+
+        $statement = self::connection()->prepare(
+            'SELECT k.TABLE_NAME table_name,k.COLUMN_NAME column_name,r.DELETE_RULE delete_rule
+             FROM information_schema.KEY_COLUMN_USAGE k
+             JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA
+              AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME
+              AND r.TABLE_NAME=k.TABLE_NAME
+             WHERE k.CONSTRAINT_SCHEMA=DATABASE()
+               AND k.REFERENCED_TABLE_NAME=?
+               AND k.REFERENCED_COLUMN_NAME=\'id\'
+             ORDER BY k.TABLE_NAME,k.ORDINAL_POSITION'
+        );
+        $statement->execute([$table]);
+        return $statement->fetchAll();
+    }
+
+    public static function quoteIdentifier(string $identifier): string
+    {
+        if (!preg_match('/\A[a-zA-Z0-9_]+\z/', $identifier)) {
+            throw new \InvalidArgumentException('Identifiant SQL invalide.');
+        }
+        return '`' . $identifier . '`';
+    }
 }

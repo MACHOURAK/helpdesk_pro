@@ -130,22 +130,11 @@ final class Ticket
         $limit = max(1, min($limit, 100));
         $statement = Database::connection()->prepare(
             "SELECT t.id,t.title,t.status,t.priority,t.created_at,
-                    creator.name creator_name,tech.name technician_name,c.name category_name,
-                    DATE_ADD(t.created_at, INTERVAL sla.first_response_minutes MINUTE) first_response_due_at,
-                    DATE_ADD(t.created_at, INTERVAL sla.resolution_minutes MINUTE) resolution_due_at,
-                    (
-                        SELECT MIN(reply.created_at)
-                        FROM comments reply
-                        JOIN users responder ON responder.id=reply.user_id
-                        WHERE reply.ticket_id=t.id
-                          AND reply.is_internal=0
-                          AND responder.role IN ('technician','admin')
-                    ) first_response_at
+                    creator.name creator_name,tech.name technician_name,c.name category_name
              FROM tickets t
              JOIN users creator ON creator.id=t.user_id
              JOIN categories c ON c.id=t.category_id
              LEFT JOIN users tech ON tech.id=t.technician_id
-             LEFT JOIN sla_settings sla ON sla.priority=t.priority
              WHERE t.deleted_at IS NULL
                AND (t.technician_id=:technician_id OR t.technician_id IS NULL)
                AND t.status IN ('ouvert','en_cours','en_attente')
@@ -167,27 +156,6 @@ final class Ticket
             }
             if ($createdAt <= $now->modify('-24 hours') && $ticket['status'] === 'ouvert') {
                 $flags[] = 'Non traité depuis plus de 24 h';
-            }
-            if ($ticket['first_response_due_at'] !== null) {
-                $responseDue = new \DateTimeImmutable($ticket['first_response_due_at']);
-                if ($ticket['first_response_at'] !== null) {
-                    $responseAt = new \DateTimeImmutable($ticket['first_response_at']);
-                    if ($responseAt > $responseDue) {
-                        $flags[] = 'SLA première réponse dépassé';
-                    }
-                } elseif ($responseDue <= $now) {
-                    $flags[] = 'SLA première réponse dépassé';
-                } elseif ($responseDue <= $now->modify('+4 hours')) {
-                    $flags[] = 'SLA première réponse proche';
-                }
-            }
-            if ($ticket['resolution_due_at'] !== null) {
-                $resolutionDue = new \DateTimeImmutable($ticket['resolution_due_at']);
-                if ($resolutionDue <= $now) {
-                    $flags[] = 'SLA résolution dépassé';
-                } elseif ($resolutionDue <= $now->modify('+4 hours')) {
-                    $flags[] = 'SLA résolution proche';
-                }
             }
             if ($flags !== []) {
                 $ticket['priority_flags'] = $flags;
@@ -417,6 +385,84 @@ final class Ticket
         $statement = Database::connection()->prepare('UPDATE tickets SET deleted_at=NOW(),updated_at=NOW() WHERE id=? AND deleted_at IS NULL');
         $statement->execute([$id]);
         return $statement->rowCount() > 0;
+    }
+
+    public static function permanentlyDelete(int $id): array
+    {
+        $pdo = Database::connection();
+        $stagedFiles = [];
+        $pdo->beginTransaction();
+        try {
+            $ticket = $pdo->prepare('SELECT id FROM tickets WHERE id=? AND deleted_at IS NOT NULL FOR UPDATE');
+            $ticket->execute([$id]);
+            if (!$ticket->fetch()) {
+                $pdo->rollBack();
+                return ['status' => 'not_in_trash'];
+            }
+
+            $attachmentStatement = $pdo->prepare('SELECT stored_name FROM attachments WHERE ticket_id=?');
+            $attachmentStatement->execute([$id]);
+            $uploadDirectory = dirname(__DIR__, 2) . '/private/uploads';
+            foreach ($attachmentStatement->fetchAll() as $attachment) {
+                $storedName = $attachment['stored_name'];
+                if (
+                    !is_string($storedName)
+                    || !preg_match('/\A[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)?\z/', $storedName)
+                ) {
+                    throw new \RuntimeException('Le nom d’un fichier joint est invalide.');
+                }
+                $sourcePath = $uploadDirectory . '/' . $storedName;
+                if (!is_file($sourcePath) && !is_link($sourcePath)) {
+                    continue;
+                }
+                $stagedPath = $uploadDirectory . '/.delete-' . bin2hex(random_bytes(16));
+                if (!rename($sourcePath, $stagedPath)) {
+                    throw new \RuntimeException('Un fichier joint n’a pas pu être préparé pour suppression.');
+                }
+                $stagedFiles[] = ['source' => $sourcePath, 'staged' => $stagedPath];
+            }
+
+            foreach (Database::referencingForeignKeys('tickets') as $foreignKey) {
+                if (strtoupper($foreignKey['delete_rule']) === 'SET NULL') {
+                    continue;
+                }
+                $table = Database::quoteIdentifier($foreignKey['table_name']);
+                $column = Database::quoteIdentifier($foreignKey['column_name']);
+                $dependentRows = $pdo->prepare("DELETE FROM $table WHERE $column=?");
+                $dependentRows->execute([$id]);
+            }
+
+            $delete = $pdo->prepare('DELETE FROM tickets WHERE id=? AND deleted_at IS NOT NULL');
+            $delete->execute([$id]);
+            if ($delete->rowCount() !== 1) {
+                throw new \RuntimeException('Le ticket n’a pas pu être supprimé définitivement.');
+            }
+            $pdo->commit();
+        } catch (\Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $restoreFailed = false;
+            foreach (array_reverse($stagedFiles) as $file) {
+                if ((file_exists($file['staged']) || is_link($file['staged'])) && !rename($file['staged'], $file['source'])) {
+                    $restoreFailed = true;
+                }
+            }
+            if ($restoreFailed) {
+                error_log('Ticket deletion rollback could not restore one or more staged attachments.');
+                throw new \RuntimeException('La suppression a été annulée, mais un fichier joint doit être restauré manuellement.', 0, $exception);
+            }
+            throw $exception;
+        }
+
+        $failedFileCleanup = false;
+        foreach ($stagedFiles as $file) {
+            if (!unlink($file['staged'])) {
+                $failedFileCleanup = true;
+                error_log('Ticket deletion could not remove a staged private attachment.');
+            }
+        }
+        return ['status' => $failedFileCleanup ? 'deleted_file_cleanup_failed' : 'deleted'];
     }
 
     public static function restore(int $id): void
