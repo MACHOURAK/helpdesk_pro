@@ -1,0 +1,651 @@
+HELPDESK PRO
+Documentation technique et fonctionnelle
+
+Document établi à partir du code actuellement présent dans le projet.
+Date de rédaction : 2026-12-02
+
+======================================================================
+1. PRESENTATION GENERALE
+======================================================================
+
+HelpDesk Pro est une application web de gestion de demandes d'assistance
+informatique. Elle permet de créer et suivre des tickets, de les affecter
+aux techniciens, d'échanger des commentaires, d'enregistrer des
+interventions, de joindre des fichiers et de suivre les activités.
+
+Le projet est présenté dans README.md comme un projet PHP/MySQL réalisé
+dans le cadre d'un BTS SIO SLAM. L'application distingue trois rôles :
+employé, technicien et administrateur.
+
+L'interface est en français. Le point d'entrée HTTP principal est
+public/index.php. L'application n'utilise pas de framework PHP structurant
+tel que Laravel ou Symfony.
+
+======================================================================
+2. TECHNOLOGIES ET DEPENDANCES
+======================================================================
+
+- PHP natif, avec une syntaxe nécessitant une version moderne. README.md
+  annonce PHP 8.2.
+- MySQL 8 annoncé dans README.md.
+- PDO MySQL pour les accès à la base de données.
+- HTML et CSS, avec Bootstrap 5.3.3 chargé depuis un CDN.
+- JavaScript natif pour le changement de thème.
+- Bootstrap JavaScript Bundle 5.3.3 chargé depuis un CDN.
+- Les fichiers observés ne comprennent pas de manifeste Composer ou npm.
+- Aucun framework JavaScript applicatif n'a été observé.
+
+Le bundle Bootstrap est chargé dans public/index.php. Le style spécifique
+au projet se trouve dans public/assets/css/app.css. Le code JavaScript
+spécifique observé pour le thème est intégré en fin de public/index.php.
+La disponibilité du CDN est donc nécessaire pour certaines parties de
+l'interface.
+
+======================================================================
+3. ARCHITECTURE ET ORGANISATION
+======================================================================
+
+Racine de l'application : /home/chourak/helpdesk_pro/helpdesk_pro
+
+Fichiers et dossiers principaux :
+
+- README.md
+  Installation XAMPP, informations fonctionnelles, migrations et tests.
+- app/bootstrap.php
+  Démarrage de session, autoloading maison, échappement, CSRF et
+  validation centralisée de formulaires POST.
+- app/Models/
+  Modèles orientés objet et requêtes métier.
+- config/config.php
+  Constantes de configuration applicative et connexion locale.
+- config/Database.php
+  Création de la connexion PDO et utilitaires d'inspection des clés
+  étrangères.
+- public/index.php
+  Point d'entrée unique. Il choisit les actions, contrôle les accès,
+  traite les formulaires et contient l'affichage HTML.
+- public/assets/css/app.css
+  Styles personnalisés.
+- database/schema.sql
+  Schéma de référence et données de démonstration.
+- database/migration_*.sql
+  Scripts SQL destinés à certaines évolutions de bases existantes.
+- private/uploads/
+  Emplacement prévu pour les pièces jointes privées.
+- private/.htaccess
+  Refus d'accès HTTP Apache au dossier privé.
+- tests/
+  Tests statiques, tests d'intégration et outils de migration ou de
+  diagnostic.
+
+Le projet suit une séparation MVC légère : les modèles sont séparés dans
+app/Models, mais les contrôleurs, le routage et les vues ne sont pas
+répartis en répertoires distincts. Ils sont principalement regroupés dans
+public/index.php. Aucun routeur ou conteneur de dépendances externe n'a
+été observé.
+
+Modèles présents dans app/Models :
+
+- Activity.php : journal d'activité.
+- ApprovalRequest.php : demandes d'approbation et leur historique.
+- Asset.php : équipements et historique du parc.
+- Attachment.php : métadonnées et stockage des pièces jointes.
+- Category.php : catégories de tickets.
+- Intervention.php : comptes rendus d'intervention.
+- Knowledge.php : articles de connaissance encore accessibles selon le
+  rôle.
+- Notification.php : notifications et filtrage selon le rôle.
+- PhoneCall.php : journal des appels.
+- Rating.php : évaluations de tickets et de techniciens.
+- SecurityEvent.php : événements de connexion et flux de supervision.
+- Ticket.php : tickets, permissions, commentaires, historique et
+  suppression.
+- User.php : comptes, rôles, mots de passe et suppression de comptes.
+
+======================================================================
+4. FONCTIONNALITES ACTUELLEMENT PRESENTES
+======================================================================
+
+Gestion des tickets :
+
+- Création, consultation, recherche, édition et suivi des tickets.
+- Priorités : faible, normale, élevée et urgente.
+- Statuts : ouvert, en cours, en attente, résolu et annulé.
+- Affectation à un technicien, prise en charge, libération et transfert.
+- Historique des changements.
+- Suppression logique, corbeille, restauration et suppression
+  définitive d'un ticket depuis la corbeille.
+- Commentaires publics et notes internes.
+- Pièces jointes privées.
+- Évaluations sur les tickets résolus.
+
+Autres fonctions :
+
+- Authentification et gestion des profils.
+- Gestion des utilisateurs, des rôles et de l'activation des comptes.
+- Demandes d'approbation de création de tickets.
+- Notifications.
+- Rapports d'intervention et appels téléphoniques.
+- Gestion du parc informatique réservée à l'administration.
+- Articles de connaissance et FAQ selon les accès codés.
+- Journal d'activité, événements de sécurité et indicateurs.
+- Export CSV pour certains jeux de données.
+- Thème clair/sombre côté interface.
+
+Fonctions précédemment retirées de l'interface ou de l'application :
+
+- Le suivi chronométré du travail n'est plus proposé. Des tables et
+  données historiques associées restent dans le schéma.
+- La messagerie privée entre techniciens n'est plus proposée. Une
+  migration historique existe encore.
+- Le centre d'aide et la base de connaissances technicien ont été
+  retirés de l'espace technicien.
+- La page « Mon matériel » employé a été retirée. Le parc administrateur
+  et les associations d'équipements restent présents.
+- Le parcours technicien de consultation et signalement d'équipements
+  a été retiré.
+- Les graphiques de tendance, de statut, de priorité et de catégorie du
+  tableau de bord administrateur ont été retirés.
+- Les rubriques administrateur Parc informatique, Analyse, Surveillance
+  et SLA ne figurent plus dans la navigation indiquée dans le code
+  actuel. Certaines pages administrateur ou actions directes, notamment
+  rapports, sécurité et gestion d'équipements, restent codées et
+  protégées côté serveur.
+- Le traitement applicatif SLA a été retiré, mais les données et la
+  configuration SQL historiques liées au SLA restent présentes.
+
+======================================================================
+5. ESPACES ET REGLES D'ACCES
+======================================================================
+
+Employé :
+
+- Consulte son tableau de bord et ses propres tickets.
+- Crée des tickets et peut annuler ou demander la réouverture selon
+  l'état du ticket.
+- Peut soumettre et suivre une demande d'approbation, puis annuler une
+  demande encore en attente.
+- Consulte les commentaires publics, les notifications et son profil.
+- Peut joindre et télécharger des fichiers liés à ses tickets.
+- Peut évaluer un ticket résolu lorsque les conditions métier sont
+  remplies.
+- Ne voit pas les notes internes.
+- La page « Mon matériel » n'est plus proposée.
+
+Technicien :
+
+- Consulte les listes de tickets, son tableau de bord et ses tickets
+  affectés.
+- Peut prendre en charge les tickets disponibles, mettre à jour le
+  statut ou la priorité de tickets affectés, libérer ou transférer un
+  ticket.
+- Peut écrire des commentaires publics et des notes internes pour les
+  tickets qui lui sont affectés.
+- Consulte les pièces jointes et l'historique disponibles dans la page
+  ticket, sous réserve des vérifications effectuées par les routes.
+- Crée et modifie ses comptes rendus d'intervention; consulte les appels
+  selon les permissions applicatives.
+- Consulte ses évaluations, notifications et son profil.
+- Le centre d'aide technicien, le matériel et la messagerie privée ne
+  sont plus proposés.
+
+Administrateur :
+
+- Dispose des fonctions d'administration des utilisateurs, tickets,
+  catégories, équipe technique, paramètres, demandes d'approbation,
+  journal d'activité, interventions et appels.
+- Peut gérer le parc informatique et les équipements liés aux tickets.
+- Accède aux opérations d'administration protégées par une vérification
+  de rôle côté serveur, y compris les suppressions définitives.
+- Les pages de rapports et de sécurité ne sont plus présentées dans le
+  menu principal actuel, mais leurs actions restent listées parmi les
+  actions administrateur autorisées.
+
+Permissions et limites à connaître :
+
+- Le routeur vérifie le rôle pour les familles d'actions réservées.
+- Les employés sont limités à leurs tickets dans le périmètre de
+  Ticket::find().
+- Le modèle Ticket::scope() ne restreint pas les lectures des
+  techniciens par identifiant de technicien. Le code prévoit un accès
+  « Tous les tickets » et les principales écritures technicien
+  réappliquent une vérification d'affectation. Si le besoin métier est
+  de cacher aux techniciens les tickets non affectés à eux, ce périmètre
+  de lecture doit être confirmé et testé explicitement.
+- Les commentaires internes sont visibles aux administrateurs et au
+  technicien auquel le ticket est affecté; l'employé ne les voit pas.
+- Les commentaires publics restent accessibles aux participants ayant
+  accès au ticket.
+
+======================================================================
+6. ROUTES ET PAGES
+======================================================================
+
+Le routage est fondé sur le paramètre action de public/index.php. Les
+actions principales observées comprennent :
+
+Authentification et navigation :
+
+- login, logout, dashboard, profile, profile-password.
+- notifications, notification-read, notifications-read-all.
+- work-time et work-time-history répondent actuellement par une erreur
+  404 car le suivi du temps a été retiré.
+
+Tickets :
+
+- tickets, my-tickets, ticket, employee-search.
+- create-ticket, edit-ticket, admin-edit-ticket, status,
+  employee-status, priority.
+- assign, take-ticket, release-ticket, transfer-ticket.
+- comment, upload, download, rate-ticket.
+- delete-ticket, trash, restore-ticket, permanently-delete-ticket.
+
+Demandes d'approbation :
+
+- approvals, approval-request, approval-create, approval-cancel.
+- approval-requests, approval-approve, approval-reject,
+  approval-create-ticket.
+
+Administration et autres modules :
+
+- users, create-user, update-user, toggle-user, delete-user.
+- categories, create-category, edit-category, delete-category.
+- assets, asset, asset-create, asset-update, asset-archive,
+  asset-ticket-link.
+- team, performance, activity, reports, security, settings, export.
+- interventions, intervention-save, intervention-update.
+- phone-calls, phone-call-create.
+- knowledge, knowledge-save, knowledge-toggle.
+
+Les actions réellement disponibles dépendent du rôle, de la méthode HTTP,
+des champs reçus et parfois de l'état du ticket ou de l'installation
+des tables de module. La liste ci-dessus décrit les identifiants
+observés dans le point d'entrée; ce n'est pas une garantie qu'ils soient
+tous visibles dans les menus.
+
+======================================================================
+7. TABLES MYSQL ET UTILITE
+======================================================================
+
+Le schéma database/schema.sql contient 21 tables :
+
+1. users
+   Comptes, adresse électronique, mot de passe haché, rôle, activation.
+2. categories
+   Catégories utilisées par les tickets et demandes.
+3. tickets
+   Demandes d'assistance, état, priorité, créateur, technicien,
+   catégorie et date de suppression logique.
+4. comments
+   Commentaires publics et notes internes rattachés aux tickets.
+5. ticket_history
+   Historique des changements et actions sur les tickets.
+6. attachments
+   Métadonnées de pièces jointes et noms de stockage.
+7. notifications
+   Notifications individuelles relatives aux tickets ou approbations.
+8. activity_log
+   Journal des actions applicatives.
+9. app_settings
+   Paramètres applicatifs stockés en base.
+10. ticket_ratings
+    Évaluations associées à un ticket, un employé et un technicien.
+11. ticket_work_sessions
+    Données historiques du suivi chronométré retiré de l'interface.
+12. sla_settings
+    Configuration SLA historique; aucun traitement SLA applicatif actif
+    n'a été repéré dans le code actuel.
+13. knowledge_articles
+    Articles de connaissance, catégorie et auteur.
+14. ticket_interventions
+    Comptes rendus d'intervention associés à un ticket et un technicien.
+15. phone_calls
+    Appels entrants ou sortants, créateur et ticket éventuel.
+16. assets
+    Équipements, état, informations d'inventaire et utilisateur associé.
+17. asset_history
+    Historique des changements d'équipement.
+18. ticket_assets
+    Association entre tickets et équipements.
+19. approval_requests
+    Demandes de création de tickets soumises à approbation.
+20. approval_request_history
+    Historique des décisions et événements d'approbation.
+21. security_events
+    Événements de connexion, déconnexion et échecs de connexion.
+
+La migration historique database/migration_technician_messaging.sql peut
+créer technician_messages dans certaines bases existantes. Cette table
+n'est pas définie dans le schéma principal actuel et la messagerie
+technicien n'est plus une fonctionnalité applicative active.
+
+======================================================================
+8. RELATIONS PRINCIPALES ENTRE LES TABLES
+======================================================================
+
+- Un ticket appartient à un utilisateur, une catégorie et peut être
+  affecté à un technicien.
+- Les commentaires, l'historique et les pièces jointes sont rattachés à
+  un ticket.
+- Les notifications peuvent référencer un utilisateur, un ticket ou une
+  demande d'approbation.
+- Les évaluations référencent un ticket, un employé et un technicien.
+- Les interventions référencent un ticket et un technicien.
+- Un appel peut être relié à un ticket et possède un créateur.
+- Les équipements peuvent être attribués à un utilisateur; l'historique
+  conserve les acteurs et anciennes/nouvelles attributions.
+- ticket_assets relie les tickets aux équipements.
+- Une demande d'approbation référence un demandeur et une catégorie;
+  après création, elle peut référencer le ticket produit.
+- L'historique d'approbation référence une demande et éventuellement
+  l'utilisateur qui a provoqué l'événement.
+- activity_log et security_events peuvent conserver un événement sans
+  compte associé, selon leurs règles de clé étrangère.
+
+Les règles exactes ON DELETE varient selon la relation. Plusieurs
+relations ticket-enfant utilisent CASCADE, tandis que des interventions
+ou les références d'utilisateur historiques peuvent bloquer une
+suppression ou conserver une référence nulle. Les scripts de suppression
+définitive inspectent information_schema; il faut néanmoins vérifier la
+configuration réelle de la base avant toute opération irréversible.
+
+======================================================================
+9. AUTHENTIFICATION ET SESSIONS
+======================================================================
+
+- Le modèle User utilise password_hash() avec PASSWORD_DEFAULT lors de
+  la création ou du changement de mot de passe.
+- La connexion vérifie le mot de passe avec password_verify().
+- Les comptes inactifs ne sont pas retournés par la recherche de compte
+  pour la connexion.
+- L'identifiant de session est régénéré après une connexion réussie.
+- Le cookie de session est configuré HttpOnly et SameSite=Lax.
+- Le drapeau Secure dépend de la détection HTTPS dans la requête.
+- À chaque requête authentifiée, le compte est rechargé depuis la base;
+  un compte absent, désactivé ou avec un rôle invalide voit sa session
+  détruite.
+- La déconnexion est traitée par POST avec vérification CSRF.
+- Après suppression d'un compte, sa session restante devrait être
+  invalidée à sa prochaine requête par le contrôle du compte en base.
+
+Limite : aucun mécanisme de verrouillage ou de limitation de débit
+automatique après plusieurs échecs de connexion n'a été repéré.
+
+======================================================================
+10. MESURES DE SECURITE PRESENTES
+======================================================================
+
+Base de données :
+
+- PDO configuré avec exceptions, résultats associatifs et
+  ATTR_EMULATE_PREPARES désactivé.
+- Les requêtes métier observées utilisent principalement des requêtes
+  préparées et des paramètres.
+- Les identifiants SQL dynamiques sont contrôlés puis cités dans les
+  utilitaires de suppression.
+
+Formulaires et sessions :
+
+- Jeton CSRF généré avec random_bytes(), conservé en session et comparé
+  avec hash_equals().
+- Schémas de validation de payload POST, contrôle de l'action et rejet
+  des valeurs de formulaire non scalaires.
+- Les changements et suppressions sont traités par POST dans les
+  parcours observés.
+- Les actions de suppression de tickets et d'utilisateurs vérifient le
+  rôle administrateur côté serveur.
+- Les suppressions définitives contrôlent les identifiants, les
+  dépendances et utilisent des transactions.
+- La suppression définitive des tickets prépare les fichiers concernés,
+  supprime les dépendances SQL puis nettoie les fichiers après validation
+  de la transaction.
+
+Affichage et fichiers :
+
+- La fonction e() utilise htmlspecialchars avec ENT_QUOTES et UTF-8.
+- Les pièces jointes sont stockées sous private/uploads, en dehors du
+  dossier public.
+- private/.htaccess contient une règle Apache de refus d'accès.
+- Les extensions et types MIME autorisés sont limités; la taille
+  maximale du fichier est contrôlée et le nom de stockage est aléatoire.
+- La route de téléchargement vérifie l'authentification avant de servir
+  le contenu et contrôle le ticket selon le rôle.
+- Les messages de connexion à la base destinés au navigateur sont
+  génériques et ne révèlent pas le détail PDO.
+
+Limites ou contrôles à confirmer :
+
+- La règle .htaccess ne protège que si Apache l'applique. Le meilleur
+  déploiement place le document root sur public/ et garde private/,
+  config/, database/ et tests/ hors de la racine web.
+- La configuration HTTPS et les réglages réels du serveur de production
+  ne peuvent pas être vérifiés depuis le code.
+- Aucun contrôle CSRF n'est destiné aux requêtes GET; les opérations
+  modifiant l'état doivent rester POST.
+- L'échappement doit être vérifié pour toute nouvelle sortie HTML.
+- Les contrôles MIME ne remplacent pas une analyse antivirus des fichiers.
+- Le stockage du chemin privé doit rester protégé dans tous les
+  environnements d'hébergement.
+
+======================================================================
+11. VULNERABILITES POTENTIELLES ET PROBLEMES CONNUS
+======================================================================
+
+1. Configuration de base de données
+   config/config.php contient des constantes de connexion locales en dur.
+   Les paramètres actuels conviennent à un environnement local et ne
+   doivent pas être repris tels quels en production. Déplacer les secrets
+   de production vers une configuration d'environnement non versionnée.
+
+2. Comptes de démonstration
+   README.md décrit des comptes de démonstration et un mot de passe
+   commun faible; database/schema.sql contient des lignes de comptes de
+   démonstration. Désactiver ou remplacer ces comptes avant une mise en
+   ligne réelle. Le présent document ne recopie aucun mot de passe.
+
+3. Tentatives répétées de connexion
+   SecurityEvent::repeatedFailures() permet de détecter et compter des
+   échecs récents pour affichage/supervision. Aucun blocage, délai
+   progressif ou limitation automatique des tentatives n'a été observé.
+
+4. Exports CSV
+   Les exports emploient fputcsv(), mais une neutralisation spécifique
+   des cellules commençant par des caractères d'interprétation de
+   formules n'a pas été confirmée. Évaluer le risque de formule CSV
+   lorsque des valeurs saisies par les utilisateurs sont exportées.
+
+5. CDN externes
+   Bootstrap est chargé depuis un CDN. La disponibilité du service tiers
+   et la politique d'intégrité des ressources (SRI) doivent être
+   vérifiées. Une panne ou une modification du CDN peut affecter
+   l'interface.
+
+6. Accès de lecture des techniciens
+   Le scope du modèle Ticket ne restreint pas les techniciens aux seuls
+   tickets qui leur sont affectés. Cela semble cohérent avec l'existence
+   d'une page « Tous les tickets » et de tickets disponibles à la prise
+   en charge, mais le périmètre de confidentialité attendu doit être
+   confirmé. Les opérations d'écriture technicien réappliquent des
+   contrôles d'affectation dans les méthodes dédiées.
+
+7. Protection de l'arborescence sur l'hébergement
+   Le dépôt contient des scripts de test, diagnostic et migration. Si
+   l'ensemble du dossier applicatif est exposé par le serveur web plutôt
+   que public/, ces fichiers pourraient être directement adressables.
+   Configurer la racine web sur public/ et interdire l'accès HTTP aux
+   autres dossiers.
+
+8. Tests et scripts d'administration
+   tests/fix_demo_passwords.php et tests/diagnose.php sont des outils
+   présents dans le dépôt, pas des pages métier. Ne pas les exposer ni
+   les exécuter sur une base de production sans en examiner les effets.
+
+9. Données historiques
+   Les tables sla_settings, ticket_work_sessions et les éventuelles
+   tables de messagerie historique ne sont pas des preuves de fonctions
+   actives. Elles restent dans le schéma ou les migrations pour préserver
+   les bases et données existantes. Leur suppression exigerait un audit
+   et une autorisation séparés.
+
+======================================================================
+12. SUPPRESSIONS DEFINITIVES ET CONSERVATION DES DONNEES
+======================================================================
+
+Suppression définitive d'un ticket :
+
+- Réservée à l'administrateur, en POST avec CSRF et identifiant validé.
+- Applicable à un ticket déjà placé dans la corbeille.
+- Utilise une transaction SQL et traite les clés étrangères observées.
+- Les fichiers privés liés au ticket sont préparés avant la transaction,
+  puis supprimés après la validation de la transaction.
+- Cette action est irréversible; une sauvegarde préalable reste
+  nécessaire en exploitation.
+
+Suppression définitive d'un utilisateur :
+
+- Réservée à l'administrateur, en POST avec CSRF et identifiant validé.
+- Empêche la suppression du compte administrateur actuellement connecté
+  et du dernier compte administrateur actif.
+- Inspecte les clés étrangères en base et bloque si des dépendances
+  métier non nullifiables sont présentes.
+- Les relations prévues en SET NULL peuvent conserver les données sans
+  conserver l'utilisateur associé.
+- Vérifier les règles de clés étrangères réelles avant exploitation.
+
+Aucune table, donnée métier ni migration SQL n'a été modifiée pendant la
+rédaction du présent document.
+
+======================================================================
+13. CONFIGURATION PHP, MYSQL ET XAMPP
+======================================================================
+
+Configuration applicative :
+
+- config/config.php définit le nom de l'application, les constantes de
+  connexion MySQL et la base URL.
+- config/Database.php construit la connexion PDO MySQL en utf8mb4.
+- L'extension PHP PDO MySQL doit être activée.
+- L'extension fileinfo est nécessaire à la validation MIME des uploads.
+- PHP 8.2 et MySQL 8 sont les versions annoncées dans README.md.
+
+Procédure locale décrite par README.md :
+
+1. Placer le projet sous htdocs de XAMPP.
+2. Démarrer Apache et MySQL.
+3. Importer database/schema.sql dans phpMyAdmin pour une base neuve.
+4. Adapter config/config.php à l'environnement local.
+5. Ouvrir le dossier public/ via Apache.
+
+Pour une base existante, les migrations SQL dans database/ doivent être
+examinées une par une. Sauvegarder la base avant toute migration et ne
+pas appliquer une migration historique sans vérifier qu'elle est encore
+nécessaire. Les versions réelles de PHP/MySQL installées sur un autre
+poste et les réglages de production sont À vérifier.
+
+======================================================================
+14. TESTS EXISTANTS ET RESULTATS CONNUS
+======================================================================
+
+Fichiers présents dans tests/ :
+
+- smoke.php
+- approval_security_test.php
+- approval_security_db_test.php
+- asset_features_test.php
+- attachment_download_access_test.php
+- delete_ticket_access_test.php
+- notification_access_test.php
+- phase2_features_test.php
+- post_validation_test.php
+- professional_features_test.php
+- support_features_test.php
+- targeted_feature_removal_test.php
+- migration_phase2.php
+- migration_professional.php
+- diagnose.php
+- fix_demo_passwords.php
+
+Exécutés pendant la rédaction de ce document :
+
+- php tests/smoke.php : réussi.
+- php tests/approval_security_test.php : réussi.
+- php tests/post_validation_test.php : réussi.
+- php tests/delete_ticket_access_test.php : réussi.
+- php tests/notification_access_test.php : réussi.
+- php tests/targeted_feature_removal_test.php : réussi.
+- php -l exécuté sur tous les fichiers PHP du projet : aucune erreur de
+  syntaxe détectée.
+- git diff --check exécuté avant la création du présent fichier : aucune
+  erreur signalée.
+
+Non exécutés pendant cette rédaction :
+
+- approval_security_db_test.php, asset_features_test.php,
+  phase2_features_test.php, professional_features_test.php et
+  support_features_test.php : tests avec dépendance à MySQL ou aux
+  fonctions de base de données; aucun résultat nouveau n'est revendiqué.
+- attachment_download_access_test.php : non exécuté dans cette tâche.
+- migration_phase2.php et migration_professional.php : non exécutés,
+  car ce sont des scripts susceptibles de modifier une base.
+- diagnose.php et fix_demo_passwords.php : non exécutés.
+- Aucun test n'a été lancé sur une base de production.
+
+Les tests statiques ne remplacent pas les tests fonctionnels avec Apache,
+PHP et une base MySQL de test. La disponibilité de MySQL et le résultat
+des tests d'intégration restent À vérifier.
+
+======================================================================
+15. AMELIORATIONS RECOMMANDEES PAR PRIORITE
+======================================================================
+
+Priorité 1 :
+
+- Déployer avec public/ comme document root; bloquer l'accès HTTP à
+  config/, database/, private/ et tests/.
+- Remplacer les comptes de démonstration et déplacer les paramètres
+  sensibles hors du code versionné.
+- Mettre en place une limitation des tentatives de connexion et une
+  politique de réponse aux échecs répétitifs.
+- Tester les rôles et les accès directs aux tickets, pièces jointes,
+  pages d'administration et opérations destructives sur une base de
+  test.
+- Vérifier HTTPS et les cookies sécurisés sur l'hébergement réel.
+
+Priorité 2 :
+
+- Neutraliser les valeurs de cellules CSV potentiellement interprétées
+  comme des formules.
+- Ajouter SRI ou héberger localement les ressources Bootstrap si le
+  contexte de déploiement le justifie.
+- Ajouter des tests d'intégration automatisés sur une base isolée pour
+  les permissions, suppressions, uploads et relations SQL.
+- Vérifier les journaux, sauvegardes et procédures de restauration.
+
+Priorité 3 :
+
+- Séparer progressivement le routage, les traitements et les vues de
+  public/index.php sans modifier les règles métier existantes.
+- Documenter les droits attendus des techniciens sur les tickets
+  non affectés et vérifier que le code y correspond.
+- Maintenir une distinction documentée entre fonctions applicatives
+  actives et tables/migrations historiques conservées.
+
+======================================================================
+16. ELEMENTS A VERIFIER
+======================================================================
+
+- Paramètres et versions réels du serveur de production.
+- Accès HTTPS, configuration Apache et racine documentaire sur Alwaysdata
+  ou tout autre hébergeur.
+- Disponibilité de MySQL et résultat des tests d'intégration sur une base
+  de test isolée.
+- Règles de clés étrangères réellement installées dans chaque base
+  existante, qui peuvent différer des scripts fournis.
+- Exposition HTTP des scripts sous tests/ dans la configuration Apache
+  locale ou de production.
+- Politique métier exacte déterminant quels tickets un technicien peut
+  consulter.
+- Protection des exports CSV et politique antivirus pour les fichiers
+  déposés.
+
+FIN DU DOCUMENT
